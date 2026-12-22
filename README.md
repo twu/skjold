@@ -21,7 +21,7 @@ It currently supports fetching advisories from the following sources:
 | Source | Name | Notes |
 | ------:|:----:|:------|
 | [GitHub Advisory Database](https://github.com/advisories) | `github` | Requires Access Token (See [Github](#github)). |
-| [GitHub Repository Advisories](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories) | `github-repo` | Requires Access Token (See [Github](#github)).<br/> Sends package information to PyPI and GitHub APIs (See [below](#github-repository-advisories)). |
+| [GitHub Repository Advisories](https://docs.github.com/en/code-security/concepts/vulnerability-reporting-and-management/repository-security-advisories) | `github-repo` | Requires Access Token (See [Github](#github)).<br/> Sends package information to PyPI and GitHub APIs (See [below](#github-repository-advisories)). |
 | [PyUP.io safety-db](https://github.com/pyupio/safety-db) | `pyup` | |
 | [GitLab gemnasium-db](https://gitlab.com/gitlab-org/security-products/gemnasium-db) | `gemnasium` | |
 | [PYPA Advisory Database](https://github.com/pypa/advisory-db) | `pypa` | Only supports `ECOSYSTEM`! |
