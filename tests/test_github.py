@@ -1,9 +1,12 @@
-from typing import Any, Dict, Union
+import json
+from pathlib import Path
+from typing import Any, Dict, Optional, Union
 
 import click
 import pytest
 from _pytest.monkeypatch import MonkeyPatch
 
+from skjold.core import Dependency
 from skjold.sources.github import Github, GithubSecurityAdvisory
 
 
@@ -95,6 +98,31 @@ def test_ensure_is_affected_example(github_advisory: Dict) -> None:
     assert obj.is_affected("4.1") is True
     assert obj.is_affected("4.0") is True
     assert obj.is_affected("3.0") is False
+
+
+def test_withdrawn_advisories_are_skipped(tmp_path: Path) -> None:
+    def item(ghsa_id: str, withdrawn_at: Optional[str]) -> dict:
+        return {
+            "node": {
+                "advisory": {"ghsaId": ghsa_id, "withdrawnAt": withdrawn_at},
+                "package": {"ecosystem": "PIP", "name": "pillow"},
+                "vulnerableVersionRange": "<= 13.0.0",
+            }
+        }
+
+    source = Github(str(tmp_path), 3600)
+    with open(source.path, "w") as fh:
+        json.dump(
+            [
+                item("GHSA-fmhg-jj2c-g77v", "2026-12-22T00:25:50Z"),
+                item("GHSA-rr9w-vmjp-9cg9", None),
+            ],
+            fh,
+        )
+
+    found, findings = source.is_vulnerable_package(Dependency("pillow", "13.0.0"))
+    assert found
+    assert [x.identifier for x in findings] == ["GHSA-rr9w-vmjp-9cg9"]
 
 
 def test_ensure_accessing_advisories_triggers_update(
