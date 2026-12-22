@@ -125,6 +125,7 @@ def _query_github_graphql(
                             url
                         }}
                         summary
+                        withdrawnAt
                     }}
                     firstPatchedVersion {{
                         identifier
@@ -189,6 +190,8 @@ class Github(SecurityAdvisorySource):
 
         with open(self.path, "rb") as fh:
             for item in json.load(fh):
+                if item["node"]["advisory"].get("withdrawnAt"):
+                    continue
                 obj = GithubSecurityAdvisory.using(item)
                 self._advisories[obj.canonical_name].append(obj)
 
